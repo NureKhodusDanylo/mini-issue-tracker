@@ -1,0 +1,25 @@
+FR,Customer decision / rule,User Story / AC,Component,API,Future test
+FR-01,requirements §5.2; §8,US-01 / AC-01-01,schemas + service + database,POST /issues,test_create_issue_sets_defaults
+FR-01,requirements §5.2 title 3..120 after trim,US-01 / AC-01-02,schemas,POST /issues,test_create_issue_title_boundaries
+FR-01,requirements §5.4 whitelist (D-05),US-01 / AC-01-03,schemas,POST /issues,test_create_issue_rejects_status_and_long_fields
+FR-02,requirements §5.5 filters AND,US-02 / AC-02-01,service,GET /issues,test_filter_status_and_priority_and
+FR-02,requirements §8 empty list,US-02 / AC-02-02,service,GET /issues,test_filter_without_matches_returns_empty_list
+FR-02,requirements §8 404; D-10,US-02 / AC-02-03,service + routes,GET /issues/{id}; GET /issues,test_get_missing_issue_404_and_bad_filter_422
+FR-03,requirements §7 partial update,US-03 / AC-03-01,service,PATCH /issues/{id},test_patch_changes_only_sent_fields
+FR-03,requirements §7 atomicity,US-03 / AC-03-02,service + database,PATCH /issues/{id},test_patch_atomic_on_invalid_field
+FR-03,requirements §7 null / empty body / unknown field,US-03 / AC-03-03,schemas,PATCH /issues/{id},test_patch_rejects_null_empty_and_unknown
+FR-03,requirements §6 CLOSED is read-only (D-07),US-03 / AC-03-04,service,PATCH /issues/{id},test_patch_closed_issue_409
+FR-04,requirements §6 allowed transitions,US-04 / AC-04-01,service,PATCH /issues/{id}/status,test_allowed_status_transitions
+FR-04,requirements §6 forbidden transitions,US-04 / AC-04-02,service,PATCH /issues/{id}/status,test_closed_cannot_reopen
+FR-04,requirements §6 same status no-op,US-04 / AC-04-03,service,PATCH /issues/{id}/status,test_same_status_is_noop
+FR-04,requirements §6 unknown status value,US-04 / AC-04-04,schemas,PATCH /issues/{id}/status,test_unknown_status_value_422
+FR-05,requirements §5.2 assignee 1|2,US-05 / AC-05-01,service,PATCH /issues/{id},test_assign_known_user
+FR-05,requirements §7 null unassigns,US-05 / AC-05-02,service,PATCH /issues/{id},test_unassign_with_null
+FR-05,requirements §5.2 unknown assignee,US-05 / AC-05-03,schemas,PATCH /issues/{id},test_unknown_assignee_422
+FR-06,requirements §5.3; §6 comments on CLOSED,US-06 / AC-06-01; AC-06-02,service + database,POST /issues/{id}/comments; GET /issues/{id}/comments,test_add_and_list_comments_in_order
+FR-06,requirements §5.3 text 1..1000 (D-02),US-06 / AC-06-03,schemas,POST /issues/{id}/comments,test_comment_text_and_author_validation
+FR-06,requirements §8 404,US-06 / AC-06-04,service,POST /issues/{id}/comments; GET /issues/{id}/comments,test_comments_for_missing_issue_404
+FR-07,requirements NFR-06,US-07 / AC-07-01,database,all,test_data_persists_after_restart
+FR-07,requirements §8 errors do not change data,US-07 / AC-07-02,service + database,all,test_rejected_requests_do_not_change_data
+FR-08,ADR-02 (LR4 only),US-08 / AC-08-01,classifier port,LR4,future (LR4)
+COVERAGE,FR-01..FR-07 with story + criterion + future test,7/7,,,100%
