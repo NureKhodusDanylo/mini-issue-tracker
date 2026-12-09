@@ -15,7 +15,7 @@
 
 1. Прийняти запрошення в GitHub-репозиторій і клонувати:
    ```powershell
-   git clone <ПОСИЛАННЯ НА РЕПОЗИТОРІЙ>
+   git clone https://github.com/NureKhodusDanylo/mini-issue-tracker.git
    ```
 2. Налаштувати Git на свій акаунт (одноразово):
    ```powershell
