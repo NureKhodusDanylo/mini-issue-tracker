@@ -97,7 +97,7 @@ POST /issues
 Приклад без збігів: `GET /issues?status=CLOSED` → `200 []`.
 
 ### 3.5 `GET /issues/{id}`
-- Path: `id` (integer). 200: Issue. 404: заявки немає.
+- Path: `id` (integer). 200: Issue. 404: заявки немає. 422: `id` не є цілим числом.
 
 Приклад: `GET /issues/999` → `404 {"detail": "Issue 999 not found"}`.
 
@@ -127,10 +127,20 @@ PATCH /issues/1
 ```
 `title` заявки 1 залишився `"Login fails"`.
 
+Приклад помилки (закрита заявка, D-07):
+```http
+PATCH /issues/2               (заявка 2 має статус CLOSED)
+{"title": "Another title"}
+```
+```http
+409 Conflict
+{"detail": "Closed issue cannot be edited"}
+```
+
 ### 3.7 `PATCH /issues/{id}/status`
 - Path: `id`. Body: `{"status": "OPEN" | "IN_PROGRESS" | "CLOSED"}`, інші поля — 422.
 - 200: Issue з новим статусом; для повторного встановлення поточного статусу — Issue без змін.
-- 404: заявки немає. 422: `status` відсутній або поза переліком. 409: перехід заборонений матрицею §6.
+- 404: заявки немає. 422: `status` відсутній, `null`, поза переліком або передано зайве поле (D-05). 409: перехід заборонений матрицею §6.
 
 Приклад:
 ```http
@@ -186,7 +196,7 @@ POST /issues/999/comments
 ```
 
 ### 3.9 `GET /issues/{id}/comments`
-- Path: `id`. 200: масив Comment у порядку створення (може бути `[]`). 404: заявки немає.
+- Path: `id` (integer). 200: масив Comment у порядку створення (може бути `[]`). 404: заявки немає. 422: `id` не є цілим числом.
 
 Приклад: `GET /issues/1/comments` → `200 [ {"id": 1, "issue_id": 1, "author_id": 2, "text": "Reproduced on v1.2", ...} ]`.
 
