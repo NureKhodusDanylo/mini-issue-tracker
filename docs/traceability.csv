@@ -2,6 +2,7 @@ FR,Customer decision / rule,User Story / AC,Component,API,Future test
 FR-01,requirements §5.2; §8,US-01 / AC-01-01,schemas + service + database,POST /issues,test_create_issue_sets_defaults
 FR-01,requirements §5.2 title 3..120 after trim,US-01 / AC-01-02,schemas,POST /issues,test_create_issue_title_boundaries
 FR-01,requirements §5.4 whitelist (D-05),US-01 / AC-01-03,schemas,POST /issues,test_create_issue_rejects_status_and_long_fields
+FR-01,requirements §5.2 default description and explicit priority,US-01 / AC-01-04,schemas + service,POST /issues,test_create_issue_optional_description_and_priority
 FR-02,requirements §5.5 filters AND,US-02 / AC-02-01,service,GET /issues,test_filter_status_and_priority_and
 FR-02,requirements §8 empty list,US-02 / AC-02-02,service,GET /issues,test_filter_without_matches_returns_empty_list
 FR-02,requirements §8 404; D-10,US-02 / AC-02-03,service + routes,GET /issues/{id}; GET /issues,test_get_missing_issue_404_and_bad_filter_422
@@ -21,5 +22,5 @@ FR-06,requirements §5.3 text 1..1000 (D-02),US-06 / AC-06-03,schemas,POST /issu
 FR-06,requirements §8 404,US-06 / AC-06-04,service,POST /issues/{id}/comments; GET /issues/{id}/comments,test_comments_for_missing_issue_404
 FR-07,requirements NFR-06,US-07 / AC-07-01,database,all,test_data_persists_after_restart
 FR-07,requirements §8 errors do not change data,US-07 / AC-07-02,service + database,all,test_rejected_requests_do_not_change_data
-FR-08,ADR-02 (LR4 only),US-08 / AC-08-01,classifier port,LR4,future (LR4)
+FR-08,ADR-02; NFR-05 (LR4 only),US-08 / AC-08-01; AC-08-02,classifier port,LR4,future (LR4)
 COVERAGE,FR-01..FR-07 with story + criterion + future test,7/7,,,100%
