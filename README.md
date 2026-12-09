@@ -25,6 +25,7 @@
 | [docs/traceability.csv](docs/traceability.csv) | FR → US/AC → компонент/API → майбутній тест |
 | [docs/ai-log.md](docs/ai-log.md) | Журнал взаємодій з AI-асистентами |
 | [docs/lab-01.md](docs/lab-01.md) | Короткий звіт ЛР1 |
+| [docs/team-plan-lab01.md](docs/team-plan-lab01.md) | План робіт кожного учасника, рев’ю, підготовка до захисту |
 
 ## Команда
 

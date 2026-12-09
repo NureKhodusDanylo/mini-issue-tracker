@@ -97,4 +97,4 @@ US-08 (26 критеріїв приймання); формалізований �
 
 ## 9. Версія
 
-Репозиторій: _посилання на GitHub_. Tag: `lab01-spec`.
+Репозиторій: https://github.com/NureKhodusDanylo/mini-issue-tracker. Tag: `lab01-spec`.
