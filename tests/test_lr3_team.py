@@ -1,5 +1,9 @@
 """LR3: own scenarios of team members (one or more per member, written without AI)."""
 
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+
 
 def test_team_kuznetsov_list_order_preserved_after_patch(client, make_issue):
     """AC-02-02, D-06: list without filters stays in creation order even after PATCH on second issue. Автор: Кузнецов Герман."""
@@ -43,3 +47,16 @@ def test_team_vdovenko_created_at_immutable(client, make_issue):
 
     saved = client.get(url).json()
     assert saved["created_at"] == original_created_at
+
+
+def test_team_bielikova_assignee_survives_restart(db_path):
+    """AC-07-01, AC-05-01: assigned user persists across application restart. Автор: Бєлікова Марина."""
+    with TestClient(create_app(db_path)) as c:
+        created = c.post("/issues", json={"title": "Restart assignee"}).json()
+        r = c.patch(f"/issues/{created['id']}", json={"assignee_id": 2})
+        assert r.status_code == 200
+        assert r.json()["assignee_id"] == 2
+
+    with TestClient(create_app(db_path)) as c:
+        saved = c.get(f"/issues/{created['id']}").json()
+        assert saved["assignee_id"] == 2
