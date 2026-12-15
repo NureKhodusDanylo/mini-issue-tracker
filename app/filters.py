@@ -17,4 +17,6 @@ def matches_status(issue: dict, value: str | None) -> bool:
 
 
 def matches_priority(issue: dict, value: str | None) -> bool:
-    raise NotImplementedError("LR2 step 6: written with AI")
+    if value is None:
+        return True
+    return issue["priority"] == value
