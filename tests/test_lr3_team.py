@@ -60,3 +60,17 @@ def test_team_bielikova_assignee_survives_restart(db_path):
     with TestClient(create_app(db_path)) as c:
         saved = c.get(f"/issues/{created['id']}").json()
         assert saved["assignee_id"] == 2
+
+
+def test_team_khodus_comment_apostrophe_roundtrip(client, make_issue):
+    """AC-06-01, NFR-04: comment with apostrophe is saved and read back verbatim. Автор: Ходус Данило."""
+    issue = make_issue("Comment apostrophe")
+    text = "O'Brien's note"
+
+    r = client.post(f"/issues/{issue['id']}/comments", json={"author_id": 1, "text": text})
+    assert r.status_code == 201
+    assert r.json()["text"] == text
+
+    comments = client.get(f"/issues/{issue['id']}/comments").json()
+    assert len(comments) == 1
+    assert comments[0]["text"] == text
