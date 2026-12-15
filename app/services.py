@@ -107,7 +107,9 @@ def update_issue(db_path: Path, issue_id: int, data: Any) -> dict:
             raise ValidationFailed([{"field": "body", "message": "no changes provided"}])
         if issue["status"] == "CLOSED":
             raise StateConflict("Closed issue cannot be edited")
-        merged = {**issue, **changes}
+        # LR3 M2: fields other than assignee are written and committed first,
+        # the assignee is checked afterwards -> partial save on a rejected PATCH.
+        merged = {**issue, **{k: v for k, v in changes.items() if k != "assignee_id"}}
         conn.execute(
             "UPDATE issues SET title = ?, description = ?, priority = ?, assignee_id = ?"
             " WHERE id = ?",
@@ -119,6 +121,13 @@ def update_issue(db_path: Path, issue_id: int, data: Any) -> dict:
                 issue_id,
             ),
         )
+        conn.commit()
+        if "assignee_id" in changes:
+            if changes["assignee_id"] not in (None, 1, 2):
+                raise ValidationFailed([{"field": "assignee_id", "message": "must be 1 or 2"}])
+            conn.execute(
+                "UPDATE issues SET assignee_id = ? WHERE id = ?", (changes["assignee_id"], issue_id)
+            )
         return _get_issue_row(conn, issue_id)
 
 

@@ -48,7 +48,7 @@ class IssuePatch(StrictInput):
     title: Title = None
     description: Description = None
     priority: Priority = None
-    assignee_id: UserId | None = None
+    assignee_id: StrictInt | None = None  # LR3 M2: range check moved to service
 
     def changes(self) -> dict:
         return {name: getattr(self, name) for name in self.model_fields_set}
