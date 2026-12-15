@@ -25,3 +25,21 @@ def test_team_saltykova_patch_atomic_with_bad_assignee(client, make_issue):
     saved = client.get(url).json()
     assert saved["description"] == "old description"
     assert saved["assignee_id"] is None
+
+
+def test_team_vdovenko_created_at_immutable(client, make_issue):
+    """§5.2: created_at stays unchanged after PATCH and status transition. Автор: Вдовенко Олег."""
+    issue = make_issue("Timestamp check")
+    url = f"/issues/{issue['id']}"
+    original_created_at = issue["created_at"]
+
+    r1 = client.patch(url, json={"title": "Updated title", "priority": "high"})
+    assert r1.status_code == 200
+    assert r1.json()["created_at"] == original_created_at
+
+    r2 = client.patch(f"{url}/status", json={"status": "IN_PROGRESS"})
+    assert r2.status_code == 200
+    assert r2.json()["created_at"] == original_created_at
+
+    saved = client.get(url).json()
+    assert saved["created_at"] == original_created_at
