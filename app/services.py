@@ -80,8 +80,10 @@ def create_issue(db_path: Path, data: Any) -> dict:
     issue = validate(IssueCreate, data)
     with session(db_path) as conn:
         cur = conn.execute(
-            "INSERT INTO issues (title, description, priority, created_at) VALUES (?, ?, ?, ?)",
-            (issue.title, issue.description, issue.priority, now_utc()),
+            # LR3 M3: title is formatted into the SQL text instead of being bound
+            f"INSERT INTO issues (title, description, priority, created_at)"
+            f" VALUES ('{issue.title}', ?, ?, ?)",
+            (issue.description, issue.priority, now_utc()),
         )
         return _get_issue_row(conn, cur.lastrowid)
 
