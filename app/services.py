@@ -95,6 +95,7 @@ ALLOWED_TRANSITIONS = {
     ("OPEN", "IN_PROGRESS"),
     ("OPEN", "CLOSED"),
     ("IN_PROGRESS", "CLOSED"),
+    ("CLOSED", "OPEN"),  # LR3 M1: CLOSED can be reopened
 }
 
 
