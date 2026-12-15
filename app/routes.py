@@ -46,6 +46,16 @@ def get_issue(issue_id: int, request: Request):
     return services.get_issue(db(request), issue_id)
 
 
+@router.patch("/issues/{issue_id}", response_model=IssueOut)
+async def update_issue(issue_id: int, request: Request):
+    return services.update_issue(db(request), issue_id, await read_json(request))
+
+
+@router.patch("/issues/{issue_id}/status", response_model=IssueOut)
+async def change_status(issue_id: int, request: Request):
+    return services.change_status(db(request), issue_id, await read_json(request))
+
+
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(services.NotFound)
     async def not_found(_: Request, exc: services.NotFound):

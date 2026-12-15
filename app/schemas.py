@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictStr
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
 Status = Literal["OPEN", "IN_PROGRESS", "CLOSED"]
 Priority = Literal["low", "medium", "high"]
@@ -31,6 +31,31 @@ class IssueCreate(StrictInput):
     title: Title
     description: Description = ""
     priority: Priority = "medium"
+
+
+def _user_id(value: int) -> int:
+    if value not in (1, 2):
+        raise ValueError("must be 1 or 2")
+    return value
+
+
+UserId = Annotated[StrictInt, AfterValidator(_user_id)]
+
+
+class IssuePatch(StrictInput):
+    """Partial update: absent field = unchanged; null only for assignee_id (§7)."""
+
+    title: Title = None
+    description: Description = None
+    priority: Priority = None
+    assignee_id: UserId | None = None
+
+    def changes(self) -> dict:
+        return {name: getattr(self, name) for name in self.model_fields_set}
+
+
+class StatusChange(StrictInput):
+    status: Status
 
 
 class IssueOut(BaseModel):

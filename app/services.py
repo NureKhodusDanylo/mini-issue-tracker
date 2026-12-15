@@ -10,7 +10,7 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 
 from app.database import session
-from app.schemas import IssueCreate
+from app.schemas import IssueCreate, IssuePatch, StatusChange
 
 
 class NotFound(Exception):
@@ -76,6 +76,42 @@ def create_issue(db_path: Path, data: Any) -> dict:
 
 def get_issue(db_path: Path, issue_id: int) -> dict:
     with session(db_path) as conn:
+        return _get_issue_row(conn, issue_id)
+
+
+ALLOWED_TRANSITIONS = {
+    ("OPEN", "IN_PROGRESS"),
+    ("OPEN", "CLOSED"),
+    ("IN_PROGRESS", "CLOSED"),
+}
+
+
+def update_issue(db_path: Path, issue_id: int, data: Any) -> dict:
+    with session(db_path) as conn:
+        issue = _get_issue_row(conn, issue_id)
+        patch = validate(IssuePatch, data)
+        changes = patch.changes()
+        if not changes:
+            raise ValidationFailed([{"field": "body", "message": "no changes provided"}])
+        if issue["status"] == "CLOSED":
+            raise StateConflict("Closed issue cannot be edited")
+        columns = ", ".join(f"{name} = ?" for name in changes)
+        conn.execute(
+            f"UPDATE issues SET {columns} WHERE id = ?", (*changes.values(), issue_id)
+        )
+        return _get_issue_row(conn, issue_id)
+
+
+def change_status(db_path: Path, issue_id: int, data: Any) -> dict:
+    with session(db_path) as conn:
+        issue = _get_issue_row(conn, issue_id)
+        new_status = validate(StatusChange, data).status
+        current = issue["status"]
+        if new_status == current:
+            return issue
+        if (current, new_status) not in ALLOWED_TRANSITIONS:
+            raise StateConflict(f"Transition {current} -> {new_status} is not allowed")
+        conn.execute("UPDATE issues SET status = ? WHERE id = ?", (new_status, issue_id))
         return _get_issue_row(conn, issue_id)
 
 
