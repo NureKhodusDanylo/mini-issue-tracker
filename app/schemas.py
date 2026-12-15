@@ -58,6 +58,28 @@ class StatusChange(StrictInput):
     status: Status
 
 
+def _comment_text(value: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError("must not be empty")
+    if len(value) > 1000:
+        raise ValueError("length must be 1..1000 after trimming")
+    return value
+
+
+class CommentCreate(StrictInput):
+    author_id: UserId
+    text: Annotated[StrictStr, AfterValidator(_comment_text)]
+
+
+class CommentOut(BaseModel):
+    id: int
+    issue_id: int
+    author_id: int
+    text: str
+    created_at: str
+
+
 class IssueOut(BaseModel):
     id: int
     title: str

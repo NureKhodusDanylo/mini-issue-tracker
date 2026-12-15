@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from app import services
 from app.database import USERS
-from app.schemas import IssueOut
+from app.schemas import CommentOut, IssueOut
 
 router = APIRouter()
 
@@ -54,6 +54,16 @@ async def update_issue(issue_id: int, request: Request):
 @router.patch("/issues/{issue_id}/status", response_model=IssueOut)
 async def change_status(issue_id: int, request: Request):
     return services.change_status(db(request), issue_id, await read_json(request))
+
+
+@router.post("/issues/{issue_id}/comments", status_code=201, response_model=CommentOut)
+async def add_comment(issue_id: int, request: Request):
+    return services.add_comment(db(request), issue_id, await read_json(request))
+
+
+@router.get("/issues/{issue_id}/comments", response_model=list[CommentOut])
+def list_comments(issue_id: int, request: Request):
+    return services.list_comments(db(request), issue_id)
 
 
 def install_error_handlers(app: FastAPI) -> None:

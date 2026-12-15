@@ -251,3 +251,18 @@ def test_patch_title_with_apostrophe_is_stored_as_is(client, make_issue):
     assert r.status_code == 200
     assert client.get(f"/issues/{issue['id']}").json()["title"] == "O'Brien's form'); --"
     assert len(client.get("/issues").json()) == 1
+
+
+def test_error_messages_match_contract(client, make_issue):
+    """api-contract.md §2 and §3.6 examples."""
+    r = client.post("/issues", json={"title": "ab", "status": "CLOSED"})
+    assert r.json()["errors"] == [
+        {"field": "title", "message": "length must be 3..120 after trimming"},
+        {"field": "status", "message": "field is not allowed"},
+    ]
+    issue = make_issue()
+    r = client.patch(f"/issues/{issue['id']}", json={"priority": "urgent"})
+    assert r.json() == {
+        "detail": "Validation failed",
+        "errors": [{"field": "priority", "message": "must be one of: low, medium, high"}],
+    }

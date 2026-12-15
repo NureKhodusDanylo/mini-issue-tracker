@@ -3,6 +3,7 @@
 Check order for every operation on an existing issue: 404 -> 422 -> 409 (D-04).
 """
 
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -10,7 +11,7 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 
 from app.database import session
-from app.schemas import IssueCreate, IssuePatch, StatusChange
+from app.schemas import CommentCreate, IssueCreate, IssuePatch, StatusChange
 
 
 class NotFound(Exception):
@@ -37,6 +38,9 @@ def _message(err: dict) -> str:
         return "field is not allowed"
     if kind == "missing":
         return "field is required"
+    if kind == "literal_error":
+        values = re.findall(r"'([^']*)'", err["ctx"]["expected"])
+        return "must be one of: " + ", ".join(values)
     return err["msg"].removeprefix("Value error, ")
 
 
@@ -121,6 +125,28 @@ def change_status(db_path: Path, issue_id: int, data: Any) -> dict:
             raise StateConflict(f"Transition {current} -> {new_status} is not allowed")
         conn.execute("UPDATE issues SET status = ? WHERE id = ?", (new_status, issue_id))
         return _get_issue_row(conn, issue_id)
+
+
+def add_comment(db_path: Path, issue_id: int, data: Any) -> dict:
+    """Comments are allowed for any status, including CLOSED (AC-06-02)."""
+    with session(db_path) as conn:
+        _get_issue_row(conn, issue_id)
+        comment = validate(CommentCreate, data)
+        cur = conn.execute(
+            "INSERT INTO comments (issue_id, author_id, text, created_at) VALUES (?, ?, ?, ?)",
+            (issue_id, comment.author_id, comment.text, now_utc()),
+        )
+        row = conn.execute("SELECT * FROM comments WHERE id = ?", (cur.lastrowid,)).fetchone()
+        return dict(row)
+
+
+def list_comments(db_path: Path, issue_id: int) -> list[dict]:
+    with session(db_path) as conn:
+        _get_issue_row(conn, issue_id)
+        rows = conn.execute(
+            "SELECT * FROM comments WHERE issue_id = ? ORDER BY id", (issue_id,)
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 def list_issues(db_path: Path) -> list[dict]:
