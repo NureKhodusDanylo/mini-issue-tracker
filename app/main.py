@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from app.database import init_db
+from app.routes import install_error_handlers, router
 
 DEFAULT_DB_PATH = Path("data") / "app.db"
 
@@ -21,4 +22,6 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     def health() -> dict:
         return {"status": "ok"}
 
+    app.include_router(router)
+    install_error_handlers(app)
     return app

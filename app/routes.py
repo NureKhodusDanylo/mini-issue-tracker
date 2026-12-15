@@ -1,0 +1,69 @@
+"""HTTP layer: maps service results and exceptions to responses (docs/api-contract.md)."""
+
+from json import JSONDecodeError
+from typing import Any
+
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from app import services
+from app.database import USERS
+from app.schemas import IssueOut
+
+router = APIRouter()
+
+
+async def read_json(request: Request) -> Any:
+    """Body is parsed manually so that the service can check existence first (D-04)."""
+    try:
+        return await request.json()
+    except (JSONDecodeError, UnicodeDecodeError):
+        raise services.ValidationFailed([{"field": "body", "message": "invalid JSON"}]) from None
+
+
+def db(request: Request):
+    return request.app.state.db_path
+
+
+@router.get("/users")
+def list_users() -> list[dict]:
+    return [{"id": uid, "name": name} for uid, name in USERS]
+
+
+@router.post("/issues", status_code=201, response_model=IssueOut)
+async def create_issue(request: Request):
+    return services.create_issue(db(request), await read_json(request))
+
+
+@router.get("/issues", response_model=list[IssueOut])
+def list_issues(request: Request):
+    return services.list_issues(db(request))
+
+
+@router.get("/issues/{issue_id}", response_model=IssueOut)
+def get_issue(issue_id: int, request: Request):
+    return services.get_issue(db(request), issue_id)
+
+
+def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(services.NotFound)
+    async def not_found(_: Request, exc: services.NotFound):
+        return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    @app.exception_handler(services.StateConflict)
+    async def conflict(_: Request, exc: services.StateConflict):
+        return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+    @app.exception_handler(services.ValidationFailed)
+    async def invalid(_: Request, exc: services.ValidationFailed):
+        return JSONResponse(
+            status_code=422, content={"detail": "Validation failed", "errors": exc.errors}
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_: Request, exc: RequestValidationError):
+        errors = services.format_errors(exc)
+        return JSONResponse(
+            status_code=422, content={"detail": "Validation failed", "errors": errors}
+        )
