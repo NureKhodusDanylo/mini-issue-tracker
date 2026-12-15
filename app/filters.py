@@ -13,7 +13,9 @@ docs/experiment-lr2.md): matches_status WITHOUT AI, matches_priority WITH AI.
 
 
 def matches_status(issue: dict, value: str | None) -> bool:
-    raise NotImplementedError("LR2 step 6: written without AI")
+    if value is None:
+        return True
+    return issue["status"] == value
 
 
 def matches_priority(issue: dict, value: str | None) -> bool:
