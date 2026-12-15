@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from app.triage.providers import ProviderUnavailable
 from app.triage.rules import CARD_ORDER, RuleBasedClassifier, load_cards, select_cards
-from app.triage.schemas import Finish, ReadCard, Suggestion, first_action
+from app.triage.schemas import Finish, Suggestion, first_action
 
 MAX_RAW_BYTES = 4096
 PROMPT_VERSION = "base-v1"
@@ -120,8 +120,7 @@ class TriageService:
         run.actions.append(decision.action)
         if isinstance(decision, Finish):
             return decision.suggestion
-        assert isinstance(decision, ReadCard)
-        card = self.cards[decision.card_id]  # the application reads the card, not the provider
+        card = self.cards[decision.card_id]  # ReadCard: the application reads the card, not the provider
         second_prompt = (
             f"{first_prompt}\nОбрано {card.id}. Текст картки:\n{card.text}"
             "\nКартку вже надано. Поверни лише finish із suggestion."
