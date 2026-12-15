@@ -1,0 +1,129 @@
+........................................................................ [ 83%]
+............F.                                                           [100%]
+================================== FAILURES ===================================
+______________ test_patch_title_with_apostrophe_is_stored_as_is _______________
+
+client = <starlette.testclient.TestClient object at 0x00000265C30AB090>
+make_issue = <function make_issue.<locals>._make at 0x00000265C30953A0>
+
+    def test_patch_title_with_apostrophe_is_stored_as_is(client, make_issue):
+        """Review of lab02-ai-draft: SQL must be parameterized (NFR-04)."""
+>       issue = make_issue("O'Brien cannot log in")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_issues.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\conftest.py:22: in _make
+    r = client.post("/issues", json={"title": title, **fields})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+..\..\Programs\Python\Python311\Lib\contextlib.py:609: in close
+    self.__exit__(None, None, None)
+..\..\Programs\Python\Python311\Lib\contextlib.py:601: in __exit__
+    raise exc_details[1]
+..\..\Programs\Python\Python311\Lib\contextlib.py:586: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\applications.py:1222: in __call__
+    await super().__call__(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:2965: in app
+    await route.handle(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:769: in app
+    raw_response = await run_endpoint_function(
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\routing.py:388: in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\routes.py:36: in create_issue
+    return services.create_issue(db(request), await read_json(request))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+db_path = WindowsPath('C:/Users/dan99/AppData/Local/Temp/pytest-of-dan99/pytest-28/test_patch_title_with_apostrop0/test.db')
+data = {'title': "O'Brien cannot log in"}
+
+    def create_issue(db_path: Path, data: Any) -> dict:
+        issue = validate(IssueCreate, data)
+        with session(db_path) as conn:
+>           cur = conn.execute(
+                # LR3 M3: title is formatted into the SQL text instead of being bound
+                f"INSERT INTO issues (title, description, priority, created_at)"
+                f" VALUES ('{issue.title}', ?, ?, ?)",
+                (issue.description, issue.priority, now_utc()),
+            )
+E           sqlite3.OperationalError: near "Brien": syntax error
+
+app\services.py:82: OperationalError
+============================== warnings summary ===============================
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\testclient.py:1
+  E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_issues.py::test_patch_title_with_apostrophe_is_stored_as_is
+1 failed, 85 passed, 1 warning in 8.54s

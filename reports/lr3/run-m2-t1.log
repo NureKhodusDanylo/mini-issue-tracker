@@ -1,0 +1,58 @@
+........................................................................ [ 63%]
+..............F......................F...                                [100%]
+================================== FAILURES ===================================
+____________ test_ai01_patch_atomic_priority_with_unknown_assignee ____________
+
+client = <starlette.testclient.TestClient object at 0x000001DCA6A19650>
+make_issue = <function make_issue.<locals>._make at 0x000001DCA6B77D80>
+
+    def test_ai01_patch_atomic_priority_with_unknown_assignee(client, make_issue):
+        """AC-03-02 / M2: valid priority + unknown assignee -> 422, both fields unchanged after GET."""
+        issue = make_issue(priority="medium")
+        url = f"/issues/{issue['id']}"
+        client.patch(url, json={"assignee_id": 1})
+        before = client.get(url).json()
+        assert before["priority"] == "medium" and before["assignee_id"] == 1
+    
+        r = client.patch(url, json={"priority": "high", "assignee_id": 999})
+    
+        assert r.status_code == 422
+        after = client.get(url).json()
+>       assert after["priority"] == "medium"
+E       AssertionError: assert 'high' == 'medium'
+E         
+E         - medium
+E         + high
+
+tests\test_lr3_ai.py:30: AssertionError
+_____________ test_team_saltykova_patch_atomic_with_bad_assignee ______________
+
+client = <starlette.testclient.TestClient object at 0x000001DCA6C663D0>
+make_issue = <function make_issue.<locals>._make at 0x000001DCA6B9D760>
+
+    def test_team_saltykova_patch_atomic_with_bad_assignee(client, make_issue):
+        """AC-03-02, §7: PATCH with valid description and invalid assignee_id=3 returns 422 without changing description. Автор: Салтикова Юлія."""
+        issue = make_issue("Atomic check", description="old description")
+        url = f"/issues/{issue['id']}"
+    
+        r = client.patch(url, json={"description": "new", "assignee_id": 3})
+        assert r.status_code == 422
+    
+        saved = client.get(url).json()
+>       assert saved["description"] == "old description"
+E       AssertionError: assert 'new' == 'old description'
+E         
+E         - old description
+E         + new
+
+tests\test_lr3_team.py:30: AssertionError
+============================== warnings summary ===============================
+E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\testclient.py:1
+  E:\Dodikuser\ХРЮНЕШНИК\DL_NURE\ШІ у програмній інженерії\mini-issue-tracker\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_lr3_ai.py::test_ai01_patch_atomic_priority_with_unknown_assignee
+FAILED tests/test_lr3_team.py::test_team_saltykova_patch_atomic_with_bad_assignee
+2 failed, 111 passed, 1 warning in 9.75s
