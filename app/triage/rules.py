@@ -1,6 +1,7 @@
 """Rule-based classifier and card retrieval (LR4 steps 1-2).
 
-Rules follow section 2 of the LR4 guide and were tuned on data/triage-dev.jsonl (D01-D04) only.
+Rules follow section 2 of the LR4 guide. rules-v1 was tuned on data/triage-dev.jsonl (D01-D04) only;
+rules-v2 adds the markers found in the error analysis of the first control run (docs/lab-04.md §3).
 Words are matched by their beginning (stem), after lower-casing; see README "Правила класифікатора".
 """
 
@@ -9,7 +10,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-RULES_VERSION = "rules-v1"
+RULES_VERSION = "rules-v2"
 CARDS_PATH = Path(__file__).resolve().parents[2] / "data" / "category_cards.json"
 CARD_ORDER = ("C-ACCOUNT", "C-BACKEND", "C-FRONTEND", "C-OTHER")
 SUMMARY_MAX = 160
@@ -98,9 +99,12 @@ class RuleBasedClassifier:
             return "high"  # confirmed data loss or access-control violation
         if everyone and blocked and no_workaround:
             return "high"  # main function unavailable to everyone, no other way
-        if has(words, "частков", "частин", "обхідн", "відновлю") or one_user(words):
+        partial = "але" in words  # v2 (TRI-04): "..., але <інший спосіб> працює" = partial work
+        if has(words, "частков", "частин", "обхідн", "відновлю") or one_user(words) or partial:
             return "medium"  # partial, a subset of users or a workaround exists
-        if has(words, "працю", "косметич", "побажан") or "просимо" in words:
+        works = has(words, "працю", "справн") or ("не" in words and has(words, "порушен"))  # v2: TRI-10, 15
+        nothing_broken = "немає" in words and has(words, "збо", "несправн")  # v2: TRI-20
+        if works or nothing_broken or has(words, "косметич", "побажан") or "просимо" in words:
             return "low"  # functions work, cosmetic issue or a wish
         return "medium"  # not enough information about consequences
 
