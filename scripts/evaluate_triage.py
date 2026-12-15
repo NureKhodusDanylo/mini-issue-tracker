@@ -4,7 +4,8 @@ The classifier, the card search and the provider receive only title and descript
 labels are used here only for scoring. One result row per issue is written for every run.
 
     python scripts/evaluate_triage.py                      # provider=disabled (rules + card search)
-    python scripts/evaluate_triage.py --provider llm --model qwen2.5:3b   # optional, real model
+    python scripts/evaluate_triage.py --provider mock      # SYNTHETIC: scripted MockLLM, checks the pipeline
+    python scripts/evaluate_triage.py --provider llm --model qwen2.5:3b   # optional, real model (Ollama)
 Outputs reports/lr4/<run_id>.jsonl and reports/lr4/<run_id>-metrics.md.
 """
 
@@ -17,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.triage.providers import OllamaProvider  # noqa: E402
-from app.triage.rules import CARD_ORDER, RULES_VERSION, load_cards  # noqa: E402
+from app.triage.providers import MockLLM, OllamaProvider  # noqa: E402
+from app.triage.rules import CARD_ORDER, RULES_VERSION, RuleBasedClassifier, load_cards  # noqa: E402
 from app.triage.schemas import Suggestion  # noqa: E402
 from app.triage.service import TriageService  # noqa: E402
 
@@ -26,6 +27,12 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports" / "lr4"
 CALL_LIMIT = 30
 SUMMARY_IDS = ("TRI-03", "TRI-07", "TRI-13", "TRI-18", "TRI-19")
+# Synthetic mock run: the mock repeats the rules' advice as JSON, except these scripted failures.
+MOCK_FAILURES = {
+    "TRI-05": "```json\n{}\n```",  # Markdown-wrapped JSON -> invalid_output
+    "TRI-10": TimeoutError("synthetic timeout"),  # -> timeout
+    "TRI-18": '{"category": "other", "priority": "medium", "summary": "x", "execute": "rm"}',  # extra field
+}
 CATEGORY_CARD = {"account": "C-ACCOUNT", "backend": "C-BACKEND", "frontend": "C-FRONTEND", "other": "C-OTHER"}
 
 
@@ -60,7 +67,7 @@ def macro_f1(rows: list[dict]) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--provider", choices=["disabled", "llm"], default="disabled")
+    parser.add_argument("--provider", choices=["disabled", "mock", "llm"], default="disabled")
     parser.add_argument("--mode", choices=["base", "agent"], default="base")
     parser.add_argument("--model", default="qwen2.5:3b")
     parser.add_argument("--data", default=str(ROOT / "data" / "triage-test.jsonl"))
@@ -74,12 +81,20 @@ def main() -> None:
     service = TriageService(provider=provider, mode=args.mode, cards=load_cards())
     run_id = args.run_id or f"{args.provider}-{args.mode}-{RULES_VERSION}"
 
+    rules = RuleBasedClassifier()
     rows = []
     for item in load(Path(args.data)):
+        if args.provider == "mock":
+            model = "MockLLM (синтетично)"
+            advice = json.dumps(rules.classify(item["title"], item["description"]), ensure_ascii=False)
+            answer = MOCK_FAILURES.get(item["id"], advice)
+            if args.mode == "agent" and not isinstance(answer, Exception):
+                answer = f'{{"action": "finish", "suggestion": {answer}}}' if answer == advice else answer
+            service.provider = MockLLM(answer)
         run = service.run(item["title"], item["description"])
         rows.append({
             "id": item["id"], "run_id": run_id, "mode": run.mode, "provider": args.provider,
-            "model": model, "prompt_version": run.prompt_version if provider else "N/A",
+            "model": model, "prompt_version": run.prompt_version if args.provider != "disabled" else "N/A",
             "rules_version": RULES_VERSION, "source": run.source,
             "expected_category": item["expected_category"], "expected_priority": item["expected_priority"],
             "category": run.suggestion["category"], "priority": run.suggestion["priority"],
@@ -105,6 +120,8 @@ def main() -> None:
     fallback = sum(r["fallback_used"] for r in rows)
     lat = [r["latency_ms"] for r in rows]
     valid_share = "N/A (0 calls)" if calls == 0 else f"{valid}/{calls} = {valid / calls:.0%}"
+    if args.provider == "mock":
+        valid_share += " (синтетично: відповіді й збої задані сценарієм MockLLM)"
 
     lines = [
         f"# LR4 evaluation: `{run_id}`", "",
