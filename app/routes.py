@@ -37,8 +37,8 @@ async def create_issue(request: Request):
 
 
 @router.get("/issues", response_model=list[IssueOut])
-def list_issues(request: Request):
-    return services.list_issues(db(request))
+def list_issues(request: Request, status: str | None = None, priority: str | None = None):
+    return services.list_issues(db(request), status, priority)
 
 
 @router.get("/issues/{issue_id}", response_model=IssueOut)

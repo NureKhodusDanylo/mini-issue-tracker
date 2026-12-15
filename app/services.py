@@ -11,7 +11,15 @@ from typing import Any
 from pydantic import BaseModel, ValidationError
 
 from app.database import session
-from app.schemas import CommentCreate, IssueCreate, IssuePatch, StatusChange
+from app.filters import matches_priority, matches_status
+from app.schemas import (
+    PRIORITIES,
+    STATUSES,
+    CommentCreate,
+    IssueCreate,
+    IssuePatch,
+    StatusChange,
+)
 
 
 class NotFound(Exception):
@@ -149,7 +157,19 @@ def list_comments(db_path: Path, issue_id: int) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def list_issues(db_path: Path) -> list[dict]:
+def list_issues(db_path: Path, status: Any = None, priority: Any = None) -> list[dict]:
+    """FR-02: optional filters combined with AND; unknown value -> 422 (D-10)."""
+    errors = []
+    if status is not None and status not in STATUSES:
+        errors.append({"field": "status", "message": "must be one of: " + ", ".join(STATUSES)})
+    if priority is not None and priority not in PRIORITIES:
+        errors.append(
+            {"field": "priority", "message": "must be one of: " + ", ".join(PRIORITIES)}
+        )
+    if errors:
+        raise ValidationFailed(errors)
     with session(db_path) as conn:
-        rows = conn.execute("SELECT * FROM issues ORDER BY id").fetchall()
-    return [dict(r) for r in rows]
+        rows = [dict(r) for r in conn.execute("SELECT * FROM issues ORDER BY id").fetchall()]
+    if status is None and priority is None:
+        return rows
+    return [i for i in rows if matches_status(i, status) and matches_priority(i, priority)]
