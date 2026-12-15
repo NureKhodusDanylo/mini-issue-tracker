@@ -12,3 +12,16 @@ def test_team_kuznetsov_list_order_preserved_after_patch(client, make_issue):
     items = client.get("/issues").json()
     assert [i["id"] for i in items] == [first["id"], second["id"]]
     assert items[1]["title"] == "Second updated"
+
+
+def test_team_saltykova_patch_atomic_with_bad_assignee(client, make_issue):
+    """AC-03-02, §7: PATCH with valid description and invalid assignee_id=3 returns 422 without changing description. Автор: Салтикова Юлія."""
+    issue = make_issue("Atomic check", description="old description")
+    url = f"/issues/{issue['id']}"
+
+    r = client.patch(url, json={"description": "new", "assignee_id": 3})
+    assert r.status_code == 422
+
+    saved = client.get(url).json()
+    assert saved["description"] == "old description"
+    assert saved["assignee_id"] is None
