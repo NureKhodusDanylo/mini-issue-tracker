@@ -95,9 +95,17 @@ def update_issue(db_path: Path, issue_id: int, data: Any) -> dict:
             raise ValidationFailed([{"field": "body", "message": "no changes provided"}])
         if issue["status"] == "CLOSED":
             raise StateConflict("Closed issue cannot be edited")
-        columns = ", ".join(f"{name} = ?" for name in changes)
+        merged = {**issue, **changes}
         conn.execute(
-            f"UPDATE issues SET {columns} WHERE id = ?", (*changes.values(), issue_id)
+            "UPDATE issues SET title = ?, description = ?, priority = ?, assignee_id = ?"
+            " WHERE id = ?",
+            (
+                merged["title"],
+                merged["description"],
+                merged["priority"],
+                merged["assignee_id"],
+                issue_id,
+            ),
         )
         return _get_issue_row(conn, issue_id)
 

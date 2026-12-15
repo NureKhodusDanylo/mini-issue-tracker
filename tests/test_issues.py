@@ -242,3 +242,12 @@ def test_check_order_404_before_422_before_409(client, make_issue):
     issue = make_issue()
     _close(client, issue["id"])
     assert client.patch(f"/issues/{issue['id']}", json={"priority": "urgent"}).status_code == 422
+
+
+def test_patch_title_with_apostrophe_is_stored_as_is(client, make_issue):
+    """Review of lab02-ai-draft: SQL must be parameterized (NFR-04)."""
+    issue = make_issue("O'Brien cannot log in")
+    r = client.patch(f"/issues/{issue['id']}", json={"title": "O'Brien's form'); --"})
+    assert r.status_code == 200
+    assert client.get(f"/issues/{issue['id']}").json()["title"] == "O'Brien's form'); --"
+    assert len(client.get("/issues").json()) == 1
