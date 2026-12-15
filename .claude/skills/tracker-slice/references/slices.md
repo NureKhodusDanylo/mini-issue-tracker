@@ -34,3 +34,12 @@
   docs/requirements.md §5.5, §8, D-10
 - Критерії: docs/requirements.md — US-02 (AC-02-01, AC-02-02, AC-02-03)
 - Сценарії: T04, T05, T06
+
+## E. Рекомендація FR-08 (ЛР4)
+- Код (app/): triage/rules.py, triage/schemas.py, triage/providers.py, triage/service.py, routes.py (лише маршрут triage)
+- Тести (tests/): test_lr4_triage.py, test_lr4_agent.py; провайдер — лише `MockLLM`, мережа заборонена
+- Дані: data/category_cards.json, data/triage-dev.jsonl (змінювати не можна; data/triage-test.jsonl — лише для оцінювача)
+- Читати: docs/api-contract.md §3.10; docs/requirements.md US-08 (AC-08-01…AC-08-08), D-12…D-14
+- API незмінний: `POST /issues/{id}/triage`, поля відповіді — лише за §3.10
+- Критерії: AC-08-01 (заявка й коментарі не змінюються — перевіряти повторним GET), AC-08-03…AC-08-08
+- Перевірки: `python -m pytest -q tests/test_lr4_triage.py tests/test_lr4_agent.py`, потім повний T1
