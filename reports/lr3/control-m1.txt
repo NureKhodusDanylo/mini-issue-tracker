@@ -1,0 +1,5 @@
+code: m1 (296a899)
+M1: PATCH status OPEN on CLOSED -> 200; GET status = OPEN (R0: 409, CLOSED)
+M2: before priority=medium assignee=1; PATCH -> 422; after priority=medium assignee=1 (R0: 422, medium, 1)
+M3: POST 'Save button' -> 201; GET title = 'Save button' (R0: 201, exact)
+M3: POST "O'Brien" -> 201; GET title = "O'Brien" (R0: 201, exact)
