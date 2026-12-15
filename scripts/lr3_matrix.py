@@ -65,6 +65,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tests", nargs="+", required=True)
     parser.add_argument("--code", nargs="+", required=True)
+    parser.add_argument("--out", default="matrix.md", help="summary file name in reports/lr3/")
     args = parser.parse_args()
     tests = dict(item.split("=", 1) for item in args.tests)
     codes = dict(item.split("=", 1) for item in args.code)
@@ -78,7 +79,7 @@ def main() -> None:
             print(f"{cname} x {tname}: {res['total'] - len(res['failed'])}/{res['total']} passed, "
                   f"{res['seconds']:.1f} s")
 
-    lines = ["# LR3: detection matrix", "",
+    lines = [f"# LR3: {args.out.removesuffix('.md')}", "",
              "Code: " + ", ".join(f"{c} = `{r}` ({rev(r)})" for c, r in codes.items()),
              "Tests: " + ", ".join(f"{t} = `{r}` ({rev(r)})" for t, r in tests.items()), ""]
     base = next(iter(codes))
@@ -111,8 +112,8 @@ def main() -> None:
         lines.append(f"### {cname} x {tname}")
         lines += [f"- `{f}` — {reason}" for f, reason in res["failed"]]
         lines.append("")
-    (REPORTS / "matrix.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print((REPORTS / "matrix.md").resolve())
+    (REPORTS / args.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print((REPORTS / args.out).resolve())
 
 
 if __name__ == "__main__":

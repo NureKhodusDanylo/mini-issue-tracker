@@ -1,26 +1,26 @@
-FR,Customer decision / rule,User Story / AC,Component,API,Test (LR2),Status
-FR-01,requirements §5.2; §8,US-01 / AC-01-01,schemas + service + database,POST /issues,tests/test_issues.py::test_t01_create_with_minimal_body,pass
-FR-01,requirements §5.2 title 3..120 after trim,US-01 / AC-01-02,schemas,POST /issues,tests/test_issues.py::test_t02_title_boundaries_after_trim; test_description_boundaries,pass
-FR-01,requirements §5.4 whitelist (D-05; D-11),US-01 / AC-01-03,schemas,POST /issues,tests/test_issues.py::test_create_rejects_forbidden_or_invalid_fields; test_error_messages_match_contract,pass
-FR-01,requirements §5.2 default description and explicit priority,US-01 / AC-01-04,schemas + service,POST /issues,tests/test_issues.py::test_t01_create_with_minimal_body; test_create_with_explicit_priority,pass
-FR-02,requirements §5.5 filters AND,US-02 / AC-02-01,service + filters,GET /issues,tests/test_filters.py::test_t06_two_filters_return_intersection,pending experiment (LR2 step 6)
-FR-02,requirements §8 empty list,US-02 / AC-02-02,service + filters,GET /issues,tests/test_filters.py::test_t04_status_filter_alone; tests/test_issues.py::test_t03_list_and_details_match_created_data,pending experiment (LR2 step 6)
-FR-02,requirements §8 404; D-10,US-02 / AC-02-03,service + routes,GET /issues/{id}; GET /issues,tests/test_issues.py::test_t03_list_and_details_match_created_data; tests/test_filters.py::test_t05_priority_filter_and_unknown_values,pending experiment (LR2 step 6)
-FR-03,requirements §7 partial update,US-03 / AC-03-01,service,PATCH /issues/{id},tests/test_issues.py::test_t07_patch_changes_only_sent_fields,pass
-FR-03,requirements §7 atomicity,US-03 / AC-03-02,service + database,PATCH /issues/{id},tests/test_issues.py::test_patch_is_atomic_when_one_field_is_invalid,pass
-FR-03,requirements §7 null / empty body / unknown field,US-03 / AC-03-03,schemas,PATCH /issues/{id},tests/test_issues.py::test_t07_null_is_rejected_for_non_nullable_fields; test_t14_empty_unknown_or_status_in_generic_patch,pass
-FR-03,requirements §6 CLOSED is read-only (D-07),US-03 / AC-03-04,service,PATCH /issues/{id},tests/test_issues.py::test_closed_issue_cannot_be_edited,pass
-FR-04,requirements §6 allowed transitions,US-04 / AC-04-01,service,PATCH /issues/{id}/status,tests/test_issues.py::test_t09_t10_full_state_matrix,pass
-FR-04,requirements §6 forbidden transitions,US-04 / AC-04-02,service,PATCH /issues/{id}/status,tests/test_issues.py::test_t10_closed_cannot_reopen; test_t09_t10_full_state_matrix,pass
-FR-04,requirements §6 same status no-op,US-04 / AC-04-03,service,PATCH /issues/{id}/status,tests/test_issues.py::test_t09_t10_full_state_matrix,pass
-FR-04,requirements §6 unknown status value,US-04 / AC-04-04,schemas,PATCH /issues/{id}/status,tests/test_issues.py::test_unknown_status_value_is_422,pass
-FR-05,requirements §5.2 assignee 1|2,US-05 / AC-05-01,schemas + service,PATCH /issues/{id},tests/test_issues.py::test_t08_assign_unassign_and_unknown_assignee,pass
-FR-05,requirements §7 null unassigns,US-05 / AC-05-02,service,PATCH /issues/{id},tests/test_issues.py::test_t08_assign_unassign_and_unknown_assignee,pass
-FR-05,requirements §5.2 unknown assignee,US-05 / AC-05-03,schemas,PATCH /issues/{id},tests/test_issues.py::test_t08_assign_unassign_and_unknown_assignee,pass
-FR-06,requirements §5.3; §6 comments on CLOSED,US-06 / AC-06-01; AC-06-02,service + database,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_comments.py::test_t11_add_and_list_comments_in_creation_order; test_comment_allowed_on_closed_issue,pass
-FR-06,requirements §5.3 text 1..1000 (D-02),US-06 / AC-06-03,schemas,POST /issues/{id}/comments,tests/test_comments.py::test_t12_comment_validation; test_comment_error_messages_match_contract,pass
-FR-06,requirements §8 404,US-06 / AC-06-04,service,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_comments.py::test_t12_comments_of_missing_issue_are_404,pass
-FR-07,requirements NFR-06,US-07 / AC-07-01,database,all,tests/test_issues.py::test_t13_data_survives_restart; tests/test_health.py::test_repeated_init_does_not_duplicate_users,pass
-FR-07,requirements §8 errors do not change data; D-04,US-07 / AC-07-02,service + database,all,tests/test_issues.py::test_t14_empty_unknown_or_status_in_generic_patch; test_check_order_404_before_422_before_409; test_patch_title_with_apostrophe_is_stored_as_is,pass
-FR-08,ADR-02; NFR-05 (LR4 only),US-08 / AC-08-01; AC-08-02,classifier port,LR4,future (LR4),not in LR2
-COVERAGE,FR-01..FR-07 with story + criterion + real test,7/7,,,23/23 rows linked to tests,FR-02 green after experiment
+FR,Customer decision / rule,User Story / AC,Component,API,Test (LR2 T0),Test (LR3 T1 additions),Status
+FR-01,requirements §5.2; §8,US-01 / AC-01-01,schemas + service + database,POST /issues,tests/test_issues.py::test_t01_create_with_minimal_body,tests/test_lr3_ai.py::test_ai07_title_is_stored_exactly; tests/test_lr3_team.py::test_team_vdovenko_created_at_immutable,pass
+FR-01,requirements §5.2 title 3..120 after trim,US-01 / AC-01-02,schemas,POST /issues,tests/test_issues.py::test_t02_title_boundaries_after_trim; test_description_boundaries,tests/test_lr3_ai.py::test_ai06_patch_title_boundaries,pass
+FR-01,requirements §5.4 whitelist (D-05; D-11),US-01 / AC-01-03,schemas,POST /issues,tests/test_issues.py::test_create_rejects_forbidden_or_invalid_fields; test_error_messages_match_contract,,pass
+FR-01,requirements §5.2 default description and explicit priority,US-01 / AC-01-04,schemas + service,POST /issues,tests/test_issues.py::test_t01_create_with_minimal_body; test_create_with_explicit_priority,,pass
+FR-02,requirements §5.5 filters AND,US-02 / AC-02-01,service + filters,GET /issues,tests/test_filters.py::test_t06_two_filters_return_intersection,,pass
+FR-02,requirements §8 empty list,US-02 / AC-02-02,service + filters,GET /issues,tests/test_filters.py::test_t04_status_filter_alone; tests/test_issues.py::test_t03_list_and_details_match_created_data,tests/test_lr3_team.py::test_team_kuznetsov_list_order_preserved_after_patch,pass
+FR-02,requirements §8 404; D-10,US-02 / AC-02-03,service + routes,GET /issues/{id}; GET /issues,tests/test_issues.py::test_t03_list_and_details_match_created_data; tests/test_filters.py::test_t05_priority_filter_and_unknown_values,,pass
+FR-03,requirements §7 partial update,US-03 / AC-03-01,service,PATCH /issues/{id},tests/test_issues.py::test_t07_patch_changes_only_sent_fields,tests/test_lr3_ai.py::test_ai05_patch_with_same_values_is_success_without_changes,pass
+FR-03,requirements §7 atomicity,US-03 / AC-03-02,service + database,PATCH /issues/{id},tests/test_issues.py::test_patch_is_atomic_when_one_field_is_invalid,tests/test_lr3_ai.py::test_ai01_patch_atomic_priority_with_unknown_assignee; tests/test_lr3_team.py::test_team_saltykova_patch_atomic_with_bad_assignee,pass
+FR-03,requirements §7 null / empty body / unknown field,US-03 / AC-03-03,schemas,PATCH /issues/{id},tests/test_issues.py::test_t07_null_is_rejected_for_non_nullable_fields; test_t14_empty_unknown_or_status_in_generic_patch,,pass
+FR-03,requirements §6 CLOSED is read-only (D-07),US-03 / AC-03-04,service,PATCH /issues/{id},tests/test_issues.py::test_closed_issue_cannot_be_edited,,pass
+FR-04,requirements §6 allowed transitions,US-04 / AC-04-01,service,PATCH /issues/{id}/status,tests/test_issues.py::test_t09_t10_full_state_matrix,tests/test_lr3_ai.py::test_ai08_status_change_does_not_touch_other_fields,pass
+FR-04,requirements §6 forbidden transitions,US-04 / AC-04-02,service,PATCH /issues/{id}/status,tests/test_issues.py::test_t10_closed_cannot_reopen; test_t09_t10_full_state_matrix,,pass
+FR-04,requirements §6 same status no-op,US-04 / AC-04-03,service,PATCH /issues/{id}/status,tests/test_issues.py::test_t09_t10_full_state_matrix,tests/test_lr3_ai.py::test_ai04_repeating_current_status_changes_nothing,pass
+FR-04,requirements §6 unknown status value,US-04 / AC-04-04,schemas,PATCH /issues/{id}/status,tests/test_issues.py::test_unknown_status_value_is_422,,pass
+FR-05,requirements §5.2 assignee 1|2,US-05 / AC-05-01,schemas + service,PATCH /issues/{id},tests/test_issues.py::test_t08_assign_unassign_and_unknown_assignee,,pass
+FR-05,requirements §7 null unassigns,US-05 / AC-05-02,service,PATCH /issues/{id},tests/test_issues.py::test_t08_assign_unassign_and_unknown_assignee,,pass
+FR-05,requirements §5.2 unknown assignee,US-05 / AC-05-03,schemas,PATCH /issues/{id},tests/test_issues.py::test_t08_assign_unassign_and_unknown_assignee,,pass
+FR-06,requirements §5.3; §6 comments on CLOSED,US-06 / AC-06-01; AC-06-02,service + database,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_comments.py::test_t11_add_and_list_comments_in_creation_order; test_comment_allowed_on_closed_issue,tests/test_lr3_team.py::test_team_khodus_comment_apostrophe_roundtrip,pass
+FR-06,requirements §5.3 text 1..1000 (D-02),US-06 / AC-06-03,schemas,POST /issues/{id}/comments,tests/test_comments.py::test_t12_comment_validation; test_comment_error_messages_match_contract,,pass
+FR-06,requirements §8 404,US-06 / AC-06-04,service,POST /issues/{id}/comments; GET /issues/{id}/comments,tests/test_comments.py::test_t12_comments_of_missing_issue_are_404,,pass
+FR-07,requirements NFR-06,US-07 / AC-07-01,database,all,tests/test_issues.py::test_t13_data_survives_restart; tests/test_health.py::test_repeated_init_does_not_duplicate_users,tests/test_lr3_ai.py::test_ai02_restart_keeps_issue_and_comments; tests/test_lr3_team.py::test_team_bielikova_assignee_survives_restart,pass
+FR-07,requirements §8 errors do not change data; D-04,US-07 / AC-07-02,service + database,all,tests/test_issues.py::test_t14_empty_unknown_or_status_in_generic_patch; test_check_order_404_before_422_before_409; test_patch_title_with_apostrophe_is_stored_as_is,tests/test_lr3_ai.py::test_ai03_rejected_requests_do_not_change_data,pass
+FR-08,ADR-02; NFR-05 (LR4 only),US-08 / AC-08-01; AC-08-02,classifier port,LR4,future (LR4),,not in LR2
+COVERAGE,FR-01..FR-07 with story + criterion + real test,7/7,,,23/23 rows linked to tests,,all FR-01..FR-07 rows pass on lab03-verified (T1 113/113)

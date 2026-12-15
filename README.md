@@ -68,6 +68,7 @@ python -m bandit -q -r app
 | [docs/team-plan-lab01.md](docs/team-plan-lab01.md) | План робіт кожного учасника, рев’ю, підготовка до захисту |
 | [docs/lab-02.md](docs/lab-02.md) | Звіт ЛР2 |
 | [docs/team-plan-lab03.md](docs/team-plan-lab03.md) | ЛР3: завдання кожного учасника, рев’ю, захист |
+| [docs/lab-03.md](docs/lab-03.md), [reports/lr3/](reports/lr3/) | Звіт ЛР3, логи, матриця, звіти покриття й Bandit |
 | [docs/experiment-lr2.md](docs/experiment-lr2.md), [docs/experiment-lr2.csv](docs/experiment-lr2.csv) | Мікроексперимент «з AI / без AI» |
 
 ## Команда
