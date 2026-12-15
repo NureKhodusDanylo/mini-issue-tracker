@@ -17,3 +17,6 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local working database
+data/*.db
