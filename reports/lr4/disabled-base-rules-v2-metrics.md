@@ -1,6 +1,6 @@
 # LR4 evaluation: `disabled-base-rules-v2`
 
-Date: 2026-12-15 02:11 UTC. Data: `triage-test.jsonl` (20 issues). Provider: disabled, model: N/A, mode: base, rules: rules-v2, cards: C-ACCOUNT, C-BACKEND, C-FRONTEND, C-OTHER.
+Date: 2026-12-15 02:17 UTC. Data: `triage-test.jsonl` (20 issues). Provider: disabled, model: N/A, mode: base, rules: rules-v2, cards: C-ACCOUNT, C-BACKEND, C-FRONTEND, C-OTHER.
 
 | Metric | Value |
 |---|---|

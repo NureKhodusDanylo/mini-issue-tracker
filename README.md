@@ -13,7 +13,7 @@
 | ЛР1 | Вимоги та проєктування з AI-асистентом | специфікація | tag `lab01-spec` |
 | ЛР2 | Реалізація з AI-асистентом | FR-01…FR-07, тести T01–T14, Skill v1 | tag `lab02-implemented` |
 | ЛР3 | Тестування з AI-асистентом | T1 (113 тестів), матриця M1–M3 (MS 67% → 100%), фікси M1/M3 | tag `lab03-verified` |
-| ЛР4 | ПЗ з AI-компонентом | — | — |
+| ЛР4 | ПЗ з AI-компонентом | FR-08 `POST /issues/{id}/triage`: правила + картки + провайдер, базовий і агентний режими, 173 тести, оцінювач | tag `lab04-triage` |
 
 ## Запуск (ЛР2)
 
@@ -39,6 +39,31 @@ python -m bandit -q -r app
 
 Тести створюють окрему тимчасову БД (`tmp_path`) і ніколи не торкаються `data/app.db`.
 
+## ЛР4: рекомендація FR-08 (офлайн)
+
+Типовий запуск не потребує мережі й моделі: `MIT_PROVIDER=disabled`, порада за правилами
+(`source = rule_based`, `error_code = disabled`). Рекомендація ніколи не змінює заявку (`needs_review = true`).
+
+| Налаштування | Значення | Типово |
+|---|---|---|
+| `MIT_PROVIDER` | `disabled` \| `llm` (локальна Ollama, 8 с, без повторів) | `disabled` |
+| `MIT_TRIAGE_MODE` | `base` (код обирає ≤2 картки, 1 виклик) \| `agent` (`finish` або `lookup_card`, ≤2 виклики, ≤1 картка) | `base` |
+| `MIT_LLM_MODEL`, `MIT_LLM_URL` | модель і адреса Ollama | `qwen2.5:3b`, `http://127.0.0.1:11434` |
+
+Двійник `MockLLM` передається в `create_app(db_path, provider=MockLLM(...), triage_mode=...)` у тестах і демо.
+
+```bash
+python -m pytest -q                                   # T1 (113) + ЛР4 (60) = 173 тести, без мережі
+python -m pytest -q tests/test_lr4_triage.py tests/test_lr4_agent.py
+python scripts/evaluate_triage.py                     # правила + пошук карток на TRI-01…TRI-20
+python scripts/evaluate_triage.py --provider mock --mode agent   # синтетичний прогін MockLLM
+python scripts/demo_agent.py                          # демо: base vs agent на TRI-03 і TRI-13
+# необов'язково, реальна модель (потрібна запущена Ollama з моделлю):
+python scripts/evaluate_triage.py --provider llm --model qwen2.5:3b --mode base
+```
+
+Результати — у `reports/lr4/` (рядок на заявку `*.jsonl` і метрики `*-metrics.md`). Звіт — `docs/lab-04.md`.
+
 ### Структура коду
 
 | Файл | Відповідальність |
@@ -49,6 +74,10 @@ python -m bandit -q -r app
 | `app/services.py` | Бізнес-правила: порядок 404 → 422 → 409, переходи статусів, PATCH, коментарі |
 | `app/filters.py` | Предикати фільтрів `matches_status`, `matches_priority` (мікроексперимент ЛР2) |
 | `app/database.py` | SQLite: схема, FK, транзакції, два тестові користувачі |
+| `app/triage/rules.py` | ЛР4: картки, пошук ≤2 карток, `RuleBasedClassifier` (rules-v2) |
+| `app/triage/schemas.py` | ЛР4: `Suggestion`, `ReadCard`, `Finish`, `TriageOut` |
+| `app/triage/providers.py` | ЛР4: `TextProvider`, `MockLLM`, `OllamaProvider`, вибір за `MIT_PROVIDER` |
+| `app/triage/service.py` | ЛР4: базовий і агентний алгоритми, ліміт 4096 байтів, резервна порада |
 
 ### Skill для AI-агента
 

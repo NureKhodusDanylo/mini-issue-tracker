@@ -76,7 +76,9 @@ def main() -> None:
 
     provider, model = None, "N/A"
     if args.provider == "llm":
-        provider = CountingProvider(OllamaProvider(args.model, schema=Suggestion.model_json_schema()))
+        # structured output only in base mode: the agent's first answer may be lookup_card, not a Suggestion
+        schema = Suggestion.model_json_schema() if args.mode == "base" else None
+        provider = CountingProvider(OllamaProvider(args.model, schema=schema))
         model = args.model
     service = TriageService(provider=provider, mode=args.mode, cards=load_cards())
     run_id = args.run_id or f"{args.provider}-{args.mode}-{RULES_VERSION}"

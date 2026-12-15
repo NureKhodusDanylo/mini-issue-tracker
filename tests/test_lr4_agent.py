@@ -1,6 +1,6 @@
 """LR4 agent mode (AC-08-08): finish | lookup_card, at most two calls and one card.
 
-Written through Skill tracker-slice, slice E (docs/ai-log.md AI-17).
+Written through Skill tracker-slice, slice E (docs/ai-log.md AI-18).
 """
 
 import json
