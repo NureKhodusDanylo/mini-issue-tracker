@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app import services
 from app.database import USERS
 from app.schemas import CommentOut, IssueOut
+from app.triage.schemas import TriageOut
 
 router = APIRouter()
 
@@ -64,6 +65,23 @@ async def add_comment(issue_id: int, request: Request):
 @router.get("/issues/{issue_id}/comments", response_model=list[CommentOut])
 def list_comments(issue_id: int, request: Request):
     return services.list_comments(db(request), issue_id)
+
+
+@router.post("/issues/{issue_id}/triage", response_model=TriageOut)
+def triage_issue(issue_id: int, request: Request):
+    """FR-08: read-only advice; 404 is returned before any provider call (AC-08-04)."""
+    issue = services.get_issue(db(request), issue_id)
+    run = request.app.state.triage.run(issue["title"], issue["description"])
+    return {
+        "issue_id": issue_id,
+        "suggestion": run.suggestion,
+        "source": run.source,
+        "fallback_used": run.fallback_used,
+        "error_code": run.error_code,
+        "needs_review": True,
+        "retrieved_card_ids": run.retrieved_card_ids,
+        "latency_ms": run.latency_ms,
+    }
 
 
 def install_error_handlers(app: FastAPI) -> None:
